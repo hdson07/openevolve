@@ -1,7 +1,7 @@
 """
 Shared path / config resolution used by every _lib module's CLI entry.
 
-A "bench root" is the absolute path to `input/<bench>/evolve/`. Modules take
+A "bench root" is the absolute path to `solvers/<bench>/evolve/`. Modules take
 either the bench name (e.g. `"cpsat-bench"`) or an already-resolved bench
 root path.
 """
@@ -13,7 +13,7 @@ import sys
 
 
 def input_dir():
-    """input/ — parent of this _lib package."""
+    """solvers/ — parent of this _lib package."""
     return pathlib.Path(__file__).resolve().parent.parent
 
 
@@ -127,7 +127,7 @@ def bench_root_from_env():
 
 
 def add_input_to_sys_path():
-    """Ensure `input/` is on sys.path so `from _lib import ...` works from
+    """Ensure `solvers/` is on sys.path so `from _lib import ...` works from
     every entry point (CLI, openevolve eval subprocess, phase modules)."""
     p = str(input_dir())
     if p not in sys.path:

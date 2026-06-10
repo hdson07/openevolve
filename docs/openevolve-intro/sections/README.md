@@ -18,7 +18,7 @@ open docs/openevolve-intro/index.html
 
 ## 내용 출처
 
-- 코드: 워크스페이스 `openevolve/` 모듈 + `input/z3-bench`, `input/cpsat-bench` 적용 사례.
+- 코드: 워크스페이스 `openevolve/` 모듈 + `solvers/z3-bench`, `solvers/cpsat-bench` 적용 사례.
 - 위키: `~/private/dev-study/wiki/openevolve/` (01~11 markdown).
 
 수정 시 위 두 소스와 교차 검증 권장.

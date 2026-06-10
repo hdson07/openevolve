@@ -211,6 +211,6 @@ def load(path):
 def load_for_bench(bench_root):
     """Convenience: load `<bench_root>/params.json`.
 
-    `bench_root` is the absolute path to `input/<bench>/evolve/`.
+    `bench_root` is the absolute path to `solvers/<bench>/evolve/`.
     """
     return load(pathlib.Path(bench_root) / "params.json")

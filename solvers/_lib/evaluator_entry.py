@@ -1,6 +1,6 @@
 """
 Entry point loaded by openevolve-run.py as the evaluator. Resolves bench
-context from OPENEVOLVE_BENCH_ROOT (exported by input/run_phase.sh) and
+context from OPENEVOLVE_BENCH_ROOT (exported by solvers/run_phase.sh) and
 delegates to _lib.evaluator_core.build_evaluators().
 """
 import pathlib
@@ -17,7 +17,7 @@ _bench = bench_paths.bench_root_from_env()
 if _bench is None:
     raise RuntimeError(
         "OPENEVOLVE_BENCH_ROOT not set — _lib/evaluator_entry.py expects "
-        "input/run_phase.sh to export it. Set OPENEVOLVE_BENCH_ROOT=<absolute "
+        "solvers/run_phase.sh to export it. Set OPENEVOLVE_BENCH_ROOT=<absolute "
         "path to <bench>/evolve/> to invoke openevolve-run.py directly."
     )
 

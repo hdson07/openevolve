@@ -1,7 +1,7 @@
 """
 Cluster `problems.jsonl` into stage sample files.
 
-CLI: `python -m _lib.sampler <bench>` (bench dir name under input/).
+CLI: `python -m _lib.sampler <bench>` (bench dir name under solvers/).
 
 Reads `<bench>/evolve/config.yaml`'s `bench.clustering` section:
 
@@ -375,7 +375,7 @@ def build_samples(bench_root, *, adapter=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
-    ap.add_argument("bench", help="bench dir name under input/ (e.g. cpsat-bench)")
+    ap.add_argument("bench", help="bench dir name under solvers/ (e.g. cpsat-bench)")
     args = ap.parse_args(argv)
     bench_root = bench_paths.resolve_bench(args.bench)
     build_samples(bench_root)

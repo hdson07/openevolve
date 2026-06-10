@@ -908,7 +908,7 @@ GLOBAL_OVERRIDES = {...}
     <p class="lead">이론은 끝. phase1 → phase2 → phase3 실제 로그를 따라가며 LLM이 CP-SAT 파라미터를 어떻게 튜닝하는지, 그리고 phase 체이닝이 이득과 regression을 동시에 전달하는 모습을 관찰.</p>
 
     <p class="tag" style="font-family: monospace;">
-      로그: <code>input/cpsat-bench/evolve/phase{1,2,3}_*/openevolve_output/logs/</code>
+      로그: <code>solvers/cpsat-bench/evolve/phase{1,2,3}_*/openevolve_output/logs/</code>
     </p>
 
     <h3 class="sub">공통 실행 환경 (3 phase 동일)</h3>
@@ -1096,7 +1096,7 @@ STAGE3_OVERRIDES: use_feasibility_jump=True</code></pre>
           .sub { font: 10px sans-serif; fill: #9aa5ad; }
           .line { stroke: #4a5560; stroke-width: 1; fill: none; }
         </style></defs>
-        <rect class="root" x="20" y="20" width="200" height="40" rx="6"/><text class="lbl" x="120" y="44" text-anchor="middle">input/&lt;bench&gt;/</text>
+        <rect class="root" x="20" y="20" width="200" height="40" rx="6"/><text class="lbl" x="120" y="44" text-anchor="middle">solvers/&lt;bench&gt;/</text>
         <rect class="dir" x="260" y="20" width="200" height="40" rx="6"/><text class="lbl-s" x="360" y="40" text-anchor="middle">raw-data/</text><text class="sub" x="360" y="54" text-anchor="middle">원본 문제 + meta.jsonl</text>
         <rect class="file" x="260" y="75" width="200" height="40" rx="6"/><text class="lbl-s" x="360" y="95" text-anchor="middle">problems.jsonl</text><text class="sub" x="360" y="109" text-anchor="middle">통합 baseline 데이터</text>
         <rect class="dir" x="260" y="130" width="200" height="40" rx="6"/><text class="lbl-s" x="360" y="155" text-anchor="middle">evolve/</text>
@@ -1189,7 +1189,7 @@ STAGE3_OVERRIDES: use_feasibility_jump=True</code></pre>
     </ol>
 
     <div class="callout ok">
-      <strong>가장 빠르게 시작:</strong> <code>input/z3-bench/evolve/</code>를 통째로 복사 → runner, baseline_params dict 키, problems.jsonl만 새 도메인으로 교체. 나머지 구조는 그대로.
+      <strong>가장 빠르게 시작:</strong> <code>solvers/z3-bench/evolve/</code>를 통째로 복사 → runner, baseline_params dict 키, problems.jsonl만 새 도메인으로 교체. 나머지 구조는 그대로.
     </div>
   </div>
   <div class="slide-foot"><span>9. 적용 가이드</span><div class="progress"><div class="progress-fill"></div></div><span>33 / 35</span></div>
@@ -1222,7 +1222,7 @@ STAGE3_OVERRIDES: use_feasibility_jump=True</code></pre>
     <h2 class="big" style="color: var(--highlight);">감사합니다</h2>
     <p class="lead">질문은 언제든.</p>
     <p class="tag" style="margin-top:32px;">자세한 문서: <code>docs/openevolve-intro/index.html</code></p>
-    <p class="tag">로그 예시 원본: <code>input/cpsat-bench/evolve/phase1_search/openevolve_output/logs/</code></p>
+    <p class="tag">로그 예시 원본: <code>solvers/cpsat-bench/evolve/phase1_search/openevolve_output/logs/</code></p>
     <p class="tag" style="margin-top:24px;">키보드 <kbd style="background:var(--bg-soft);padding:2px 8px;border-radius:4px;border:1px solid var(--border);font-family:monospace;">Home</kbd> 으로 처음부터 다시 보기.</p>
   </div>
   <div class="slide-foot"><span>End</span><div class="progress"><div class="progress-fill"></div></div><span>35 / 35</span></div>

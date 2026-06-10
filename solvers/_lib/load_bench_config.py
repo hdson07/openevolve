@@ -1,6 +1,6 @@
 """
 Read `bench:` section from a bench's config.yaml and print bash `export`
-statements. input/run_phase.sh evals the stdout.
+statements. solvers/run_phase.sh evals the stdout.
 
 Usage:
     eval "$(python _lib/load_bench_config.py <bench>/evolve/config.yaml)"

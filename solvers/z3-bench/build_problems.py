@@ -8,10 +8,10 @@ into the JSONL format `_lib.sampler` / `_lib.rebaseline` / `_lib.evaluator`
 consume.
 
 Usage:
-    python3 input/cpsat-bench/build_problems.py [flags]
+    python3 solvers/z3-bench/build_problems.py [flags]
 
 Flags:
-    --filter-decisive             keep only OPTIMAL / FEASIBLE rows
+    --filter-decisive             keep only Sat / Unsat rows
     --applied-params-hash HASH    restrict to one param profile (prefix match ok)
     --dry-run                     print counts but don't write
     --out PATH                    output path (default: problems.jsonl in bench root)
@@ -19,11 +19,11 @@ Flags:
 Output schema (one row per meta.jsonl entry):
     {
       "problem_sha256": "<sha>",
-      "problem_filename": "<sha>.cpsat.pb",
-      "cpsat_status": {"result": "OPTIMAL", "elapsed_ms": 6896.45, ...},
-      "cpsat_response_stats": {"num_branches": 79884, ...},
-      "cpsat_applied_params": {...},
-      "features": {"num_constraints": 51623, ...},
+      "smt2_filename": "<sha>.smt2",
+      "z3_status": {"result": "Sat", "elapsed_ms": 1234},
+      "z3_statistics": {"conflicts": 100, ...},
+      "z3_applied_params": {...},
+      "features": {"num_hard_constraints": 24937, ...},
       "applied_params_hash": "...",
       "z3_version" / "solver" / "path" / ...
     }
@@ -39,7 +39,7 @@ _HERE = pathlib.Path(__file__).resolve().parent
 _RAW = _HERE / "raw-data"
 _DEFAULT_OUT = _HERE / "problems.jsonl"
 
-_DECISIVE = ("OPTIMAL", "FEASIBLE")
+_DECISIVE = ("Sat", "Unsat")
 
 
 def scan(raw_dir, *, filter_decisive=False, applied_hash_prefix=None):
@@ -60,7 +60,7 @@ def scan(raw_dir, *, filter_decisive=False, applied_hash_prefix=None):
         if not isinstance(d, dict):
             bad += 1
             continue
-        if "problem_sha256" not in d or "problem_filename" not in d:
+        if "problem_sha256" not in d or "smt2_filename" not in d:
             print(f"WARN: missing required fields in {p.name}", file=sys.stderr)
             bad += 1
             continue
@@ -69,7 +69,7 @@ def scan(raw_dir, *, filter_decisive=False, applied_hash_prefix=None):
             skipped_hash += 1
             continue
         if filter_decisive:
-            res = (d.get("cpsat_status") or {}).get("result")
+            res = (d.get("z3_status") or {}).get("result")
             if res not in _DECISIVE:
                 skipped_decisive += 1
                 continue
@@ -82,7 +82,7 @@ def scan(raw_dir, *, filter_decisive=False, applied_hash_prefix=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--filter-decisive", action="store_true",
-                    help="keep only OPTIMAL / FEASIBLE rows")
+                    help="keep only Sat / Unsat rows")
     ap.add_argument("--applied-params-hash", type=str, default=None,
                     help="restrict to applied_params_hash starting with this prefix")
     ap.add_argument("--dry-run", action="store_true",

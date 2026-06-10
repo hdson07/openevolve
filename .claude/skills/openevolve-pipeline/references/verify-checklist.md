@@ -72,7 +72,7 @@ later evaluator will use `problems.jsonl` baseline directly.
 ## 5. One-phase smoke
 
 ```bash
-./input/run_phase.sh <bench> 1 --pin 2-3 --iterations 2
+./solvers/run_phase.sh <bench> 1 --pin 2-3 --iterations 2
 ls <bench>/evolve/phase1_*/openevolve_output/best/best_program.py
 ls <bench>/evolve/cache/phase1_best.json
 ```

@@ -1,11 +1,11 @@
 ---
 name: openevolve-pipeline
-description: Scaffold an OpenEvolve solver-parameter tuning pipeline under input/<bench>/evolve/ when a user supplies a new solver + benchmark dataset. Trigger on requests like "add a new solver to openevolve", "make an evolve pipeline for <solver>", "tune <solver> parameters on this bench", "generate the cpsat-bench style scaffold for X", or whenever the user drops raw solver runs into input/<bench>/raw-data and asks for parameter tuning. The skill follows input/ADD_NEW_SOLVER.md: it interviews for solver/scoring/clustering/phase decisions, writes exactly the 4 per-bench files (config.yaml, params.json, adapter.py, _solve_worker.py) + N phase modules, and verifies the result with the _lib CLIs (sampler / self_test / rebaseline).
+description: Scaffold an OpenEvolve solver-parameter tuning pipeline under solvers/<bench>/evolve/ when a user supplies a new solver + benchmark dataset. Trigger on requests like "add a new solver to openevolve", "make an evolve pipeline for <solver>", "tune <solver> parameters on this bench", "generate the cpsat-bench style scaffold for X", or whenever the user drops raw solver runs into solvers/<bench>/raw-data and asks for parameter tuning. The skill follows solvers/ADD_NEW_SOLVER.md: it interviews for solver/scoring/clustering/phase decisions, writes exactly the 4 per-bench files (config.yaml, params.json, adapter.py, _solve_worker.py) + N phase modules, and verifies the result with the _lib CLIs (sampler / self_test / rebaseline).
 ---
 
 # OpenEvolve Pipeline Generator
 
-Given a new solver and a raw benchmark dataset, produce a complete per-bench tuning pipeline at `input/<bench>/evolve/`. All orchestration lives in `input/_lib/` — **never edit it**. The bench contributes only the per-bench surface from `input/ADD_NEW_SOLVER.md` §2:
+Given a new solver and a raw benchmark dataset, produce a complete per-bench tuning pipeline at `solvers/<bench>/evolve/`. All orchestration lives in `solvers/_lib/` — **never edit it**. The bench contributes only the per-bench surface from `solvers/ADD_NEW_SOLVER.md` §2:
 
 | file | purpose |
 |---|---|
@@ -15,7 +15,7 @@ Given a new solver and a raw benchmark dataset, produce a complete per-bench tun
 | `evolve/_solve_worker.py` | subprocess entry — `argv = (params_json, problem_path, timeout_s)` → JSON line on stdout |
 | `evolve/phase{N}_<name>/initial_program.py` | one per phase (last phase is usually unified) |
 
-Authoritative spec: [input/ADD_NEW_SOLVER.md](../../../input/ADD_NEW_SOLVER.md). Reference implementations: [input/z3-bench/evolve/](../../../input/z3-bench/evolve/) (flat-overrides + speedup), [input/cpsat-bench/evolve/](../../../input/cpsat-bench/evolve/) (SIZE_BUCKETS + worker-axis + cost mode).
+Authoritative spec: [solvers/ADD_NEW_SOLVER.md](../../../solvers/ADD_NEW_SOLVER.md). Reference implementations: [solvers/z3-bench/evolve/](../../../solvers/z3-bench/evolve/) (flat-overrides + speedup), [solvers/cpsat-bench/evolve/](../../../solvers/cpsat-bench/evolve/) (SIZE_BUCKETS + worker-axis + cost mode).
 
 Reading order before scaffolding: `references/interview-checklist.md` → `references/decision-guide.md` → `references/verify-checklist.md` → `references/gotchas.md`.
 
@@ -24,8 +24,8 @@ Reading order before scaffolding: `references/interview-checklist.md` → `refer
 ### 1. Inspect what user provided
 
 ```bash
-ls input/<bench>/raw-data/ | head
-ls input/<bench>/problems.jsonl 2>/dev/null && head -1 input/<bench>/problems.jsonl | python3 -m json.tool
+ls solvers/<bench>/raw-data/ | head
+ls solvers/<bench>/problems.jsonl 2>/dev/null && head -1 solvers/<bench>/problems.jsonl | python3 -m json.tool
 ```
 
 Confirm presence of `raw-data/` and `problems.jsonl`. If `problems.jsonl` missing, stop and tell user — `_lib/sampler.py` only reads it (does not build it). Generation is solver-specific user work (ADD_NEW_SOLVER.md §1.4). Offer to draft a `build_problems_jsonl.py` after they describe raw-data layout.
@@ -51,7 +51,7 @@ Highest-leverage answers:
 Write 4 files + N phase dirs. Substitute placeholders from interview into [templates/](templates/):
 
 ```
-input/<bench>/evolve/
+solvers/<bench>/evolve/
 ├── config.yaml                       ← templates/config.yaml.tmpl
 ├── params.json                       ← templates/params.json.tmpl (skeleton; expand groups)
 ├── adapter.py                        ← templates/adapter.py.tmpl
@@ -76,7 +76,7 @@ python3 -c "import <solver_pkg>; print(<solver_pkg>.__version__)"   # or `comman
 python3 -c "
 import sys; sys.path.insert(0, 'input')
 from _lib import params_catalog
-c = params_catalog.load('input/<bench>/evolve/params.json')
+c = params_catalog.load('solvers/<bench>/evolve/params.json')
 print('keys:', len(c.known_keys()), 'defaults:', len(c.defaults), 'locked:', len(c.locked))
 print('validate ok:', c.validate(c.defaults))
 print('validate bogus:', c.validate({'fake_key': 1}))
@@ -96,7 +96,7 @@ python3 -m _lib.rebaseline <bench>
 # Expect cache/local_baseline.json.
 
 # 5. Single-phase smoke (low iter)
-./input/run_phase.sh <bench> 1 --pin 2-3 --iterations 2
+./solvers/run_phase.sh <bench> 1 --pin 2-3 --iterations 2
 # Expect phase1/openevolve_output/best/best_program.py + cache/phase1_best.json.
 ```
 
@@ -107,16 +107,16 @@ Each verify step gates the next. Stop and fix at the first failure — do not pr
 Report to user:
 - 4 files + N phase modules created at the paths above.
 - Verification results (catalog key count, sampler cluster sizes, self_test ratio).
-- Next command: `./input/run_phase.sh <bench> --pin <core-range>` for full chain.
-- `final_program.py` will land at `input/<bench>/evolve/final_program.py` after last phase (auto via `_lib.finalize`). If `bench.solver_mode` is set to a non-default variant, output suffixes to `final_program_<mode>.py` and artifacts isolate to `cache-<mode>/`.
+- Next command: `./solvers/run_phase.sh <bench> --pin <core-range>` for full chain.
+- `final_program.py` will land at `solvers/<bench>/evolve/final_program.py` after last phase (auto via `_lib.finalize`). If `bench.solver_mode` is set to a non-default variant, output suffixes to `final_program_<mode>.py` and artifacts isolate to `cache-<mode>/`.
 
 ## Refuse / push back
 
-- `input/<bench>/raw-data/` absent → ask where dataset lives. Do not invent a layout.
+- `solvers/<bench>/raw-data/` absent → ask where dataset lives. Do not invent a layout.
 - `problems.jsonl` absent → solver-specific generation is **user** work (ADD_NEW_SOLVER.md §1.4). Optionally help draft `build_problems_jsonl.py` once they describe meta format.
 - Solver has no Python binding AND no CLI that accepts a problem file → ask user how they invoke it; cannot write `_solve_worker.py` without this.
 - Fewer than ~10 problems → warn about cascade collapse; suggest single phase.
-- User asks to edit `input/_lib/*` → refuse. `_lib` is bench-agnostic; per-bench knobs go in the 4 files only.
+- User asks to edit `solvers/_lib/*` → refuse. `_lib` is bench-agnostic; per-bench knobs go in the 4 files only.
 
 ## Gotchas
 

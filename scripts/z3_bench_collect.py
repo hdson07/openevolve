@@ -246,7 +246,7 @@ def main() -> None:
     p.add_argument(
         "--raw-dir",
         type=Path,
-        default=Path("/Users/heedeok.son/workspace/openevolve/input/z3-bench/raw-data"),
+        default=Path("/Users/heedeok.son/workspace/openevolve/solvers/z3-bench/raw-data"),
         help="Directory of paired <sha>.smt2 + <sha>__<hash>__seed<N>.meta.jsonl files.",
     )
     p.add_argument(

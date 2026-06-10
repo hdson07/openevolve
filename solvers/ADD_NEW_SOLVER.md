@@ -9,7 +9,7 @@
 ## 0. 전체 그림
 
 ```
-input/<solver>-bench/
+solvers/<solver>-bench/
 ├── raw-data/                          # 사용자가 제공 — solver run 결과
 │   ├── <sha>.<ext>                    # 문제 파일 (binary or text)
 │   └── <sha>__<hash>__seed0.meta.jsonl  # optional run metadata
@@ -30,7 +30,7 @@ input/<solver>-bench/
 
 ## 1. 입력 데이터 준비 (사용자 제공)
 
-### 1.1 `input/<solver>-bench/raw-data/`
+### 1.1 `solvers/<solver>-bench/raw-data/`
 
 각 문제 1개당 1개 파일. 확장자 자유 (예: `.smt2`, `.cpsat.pb`, `.mzn`, `.cnf`).
 
@@ -41,7 +41,7 @@ input/<solver>-bench/
 
 (SHA-256은 문제 내용 hash. 재현성 / dedup 기준.)
 
-### 1.2 `input/<solver>-bench/problems.jsonl`
+### 1.2 `solvers/<solver>-bench/problems.jsonl`
 
 **사용자가 직접 작성하는 필수 input.** `_lib/sampler.py`는 이 파일을 읽기만
 함 (생성 안 함). 솔버별 raw-data → problems.jsonl 변환은 솔버별 스크립트로
@@ -98,9 +98,9 @@ input. `_lib`는 관여 안 함.
 
 **옵션 b. 솔버 전용 build 스크립트** — raw-data 스캔 + 변환. 예시:
 ```bash
-# input/<solver>-bench/build_problems_jsonl.py (사용자 작성)
-python3 input/<solver>-bench/build_problems_jsonl.py
-# → input/<solver>-bench/problems.jsonl 작성
+# solvers/<solver>-bench/build_problems_jsonl.py (사용자 작성)
+python3 solvers/<solver>-bench/build_problems_jsonl.py
+# → solvers/<solver>-bench/problems.jsonl 작성
 ```
 
 옛 cpsat `build_samples.py`의 `_scan_raw()` 함수를 참고용 (git history) →
@@ -538,7 +538,7 @@ python3 -c "import <solver_pkg>; print(<solver_pkg>.__version__)"
 # 1. catalog 로드 + validation 확인
 python3 -c "
 from _lib import params_catalog
-c = params_catalog.load('input/<solver>-bench/evolve/params.json')
+c = params_catalog.load('solvers/<solver>-bench/evolve/params.json')
 print('keys:', len(c.known_keys()), 'defaults:', len(c.defaults), 'locked:', len(c.locked))
 print('validate ok:', c.validate(c.defaults))
 print('validate bogus:', c.validate({'fake_key': 1}))
@@ -557,12 +557,12 @@ python3 -m _lib.rebaseline <solver>-bench
 # Expect: cache/local_baseline.json 생성
 
 # 5. 1 phase smoke run (적은 iter로)
-./input/run_phase.sh <solver>-bench 1 --pin 2-3
+./solvers/run_phase.sh <solver>-bench 1 --pin 2-3
 # Expect: phase1/openevolve_output/best/best_program.py 생성
 #         cache/phase1_best.json 생성
 
 # 6. 전체 phase chain
-./input/run_phase.sh <solver>-bench --pin 2-7
+./solvers/run_phase.sh <solver>-bench --pin 2-7
 # Expect: final_program.py 생성
 ```
 

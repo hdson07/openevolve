@@ -7,15 +7,15 @@
 # After copying (rebaseline is MANDATORY — sat baseline ≠ optimize baseline):
 #   python -m _lib.sampler z3-bench && python -m _lib.rebaseline z3-bench \
 #     && ./run_phase.sh z3-bench --pin 2-7 \
-#     && python -m _lib.final_verify z3-bench input/z3-bench/evolve/final_program_sat.py
+#     && python -m _lib.final_verify z3-bench solvers/z3-bench/evolve/final_program_sat.py
 # ============================================================================
 #
 # Single config for z3-bench. Read by openevolve (dacite, ignores unknown
-# top-level keys like `bench` / `parallel_solvers`) AND by input/run_phase.sh
+# top-level keys like `bench` / `parallel_solvers`) AND by solvers/run_phase.sh
 # (via _lib/load_bench_config.py) for shell-side phase orchestration.
 #
 # === bench: section ===
-# Consumed by input/run_phase.sh. phases[].iters omitted → uses
+# Consumed by solvers/run_phase.sh. phases[].iters omitted → uses
 # max_iterations below (same for all phases).
 bench:
   phases:

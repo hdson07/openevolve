@@ -20,7 +20,7 @@ rebaseline then overrides elapsed_ms / stats / objective per-problem.
 `../reboot-raw-data/<cell>/problem.smt2`. The `..` resolves at open() time.
 
 Usage:
-    python3 input/z3-bench/build_problems_reboot.py [--dry-run] [--out PATH]
+    python3 solvers/z3-bench/build_problems_reboot.py [--dry-run] [--out PATH]
 
 Idempotent — overwrites problems.jsonl. Re-run when reboot-raw-data/ changes.
 """

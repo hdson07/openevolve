@@ -5,7 +5,7 @@ ADD_NEW_SOLVER.md §6 — verbatim. Re-listed here for skill-local lookup.
 ## 1. problems.jsonl field name mismatch
 
 `adapter.PROBLEM_FILE_FIELD` / `STATUS_FIELD` MUST match the JSON keys exactly.
-Typos are the #1 failure mode. `head -1 input/<bench>/problems.jsonl | python3 -m json.tool`
+Typos are the #1 failure mode. `head -1 solvers/<bench>/problems.jsonl | python3 -m json.tool`
 shows the canonical keys.
 
 ## 2. `features.<feature>` missing
@@ -62,9 +62,9 @@ adapter+params.json. Fails if phase dir is not exactly two levels under
 `<bench>`. Correct layout:
 
 ```
-input/<bench>/evolve/params.json
-input/<bench>/evolve/adapter.py
-input/<bench>/evolve/phase1_x/initial_program.py    ← two levels under <bench>
+solvers/<bench>/evolve/params.json
+solvers/<bench>/evolve/adapter.py
+solvers/<bench>/evolve/phase1_x/initial_program.py    ← two levels under <bench>
 ```
 
 ### v2. Cascade thresholds too tight

@@ -1,9 +1,9 @@
 # Single config for cpsat-bench. Read by openevolve (dacite, ignores unknown
-# top-level keys like `bench` / `parallel_solvers`) AND by input/run_phase.sh
+# top-level keys like `bench` / `parallel_solvers`) AND by solvers/run_phase.sh
 # (via _lib/load_bench_config.py) for shell-side phase orchestration.
 #
 # === bench: section ===
-# Consumed by input/run_phase.sh. phases[].iters can be null/omitted → uses
+# Consumed by solvers/run_phase.sh. phases[].iters can be null/omitted → uses
 # max_iterations below.
 bench:
   phases:

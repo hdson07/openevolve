@@ -1,18 +1,18 @@
 # z3-bench — Z3 SMT 솔버 파라미터 튜닝
 
 Z3 SMT 솔버 (v4.13.x) 파라미터를 진화적 탐색으로 튜닝. 데이터셋:
-`input/z3-bench/raw-data/` (50개 SMT2 인스턴스, ~13k Int / 19k Bool / 40 Real
+`solvers/z3-bench/raw-data/` (50개 SMT2 인스턴스, ~13k Int / 19k Bool / 40 Real
 변수, ~2k soft + 105k hard 제약). 목표: baseline 대비 wall-clock 시간 단축,
 정답성 (Sat/Unsat) 보존.
 
-플랫폼 전반 구조는 [`input/README.md`](../../README.md), OpenEvolve 개념은
+플랫폼 전반 구조는 [`solvers/README.md`](../../README.md), OpenEvolve 개념은
 [`OPENEVOLVE_INTRO.md`](OPENEVOLVE_INTRO.md) 참고. 본 문서는 z3-bench 고유
 사항만 다룬다.
 
 ## 디렉토리 구조
 
 ```
-input/z3-bench/
+solvers/z3-bench/
 ├── raw-data/                          # <sha>.smt2 + meta.jsonl
 ├── problems.jsonl                     # baseline 실행 기록 (50 rows)
 └── evolve/
@@ -78,20 +78,20 @@ cpsat과 달리 z3는 SIZE_BUCKETS / STAGE3_OVERRIDES 미사용. 단일 surface
 
 ```bash
 # 1. 전체 pipeline (sampler + rebaseline + 4 phases 순차)
-./input/run_phase.sh z3-bench --pin 2-7
+./solvers/run_phase.sh z3-bench --pin 2-7
 
 # 2. 단계별
 python -m _lib.sampler z3-bench              # cache/stage{1..4}_sample.json
 python -m _lib.self_test z3-bench            # baseline sanity (stage1)
 python -m _lib.rebaseline z3-bench           # cache/local_baseline.json (10회 평균)
-./input/run_phase.sh z3-bench 1 --pin 2-7
-./input/run_phase.sh z3-bench 2 --pin 2-7
-./input/run_phase.sh z3-bench 3 --pin 2-7
-./input/run_phase.sh z3-bench 4 --pin 2-7
+./solvers/run_phase.sh z3-bench 1 --pin 2-7
+./solvers/run_phase.sh z3-bench 2 --pin 2-7
+./solvers/run_phase.sh z3-bench 3 --pin 2-7
+./solvers/run_phase.sh z3-bench 4 --pin 2-7
 
 # 3. 최종 검증 — run_phase.sh가 마지막 phase 후 자동 생성한 final_program.py 사용
 python -m _lib.final_verify z3-bench \
-    input/z3-bench/evolve/final_program.py
+    solvers/z3-bench/evolve/final_program.py
 ```
 
 마지막 phase 완료 후 `_lib.finalize`가 자동 실행 →
@@ -138,6 +138,6 @@ efficiency    = geomean over {conflicts(w=2), decisions(w=1.5), propagations(w=0
 
 - 파라미터 카탈로그 + 검증: `params.json` (rich schema). 1265개 Z3 4.13.x
   키 중 LLM이 실제로 변이하는 ~27개 그룹화 + type/enum/range/desc 명시.
-- 환경 변수: [`input/README.md`](../../README.md#environment-knobs) 참고.
+- 환경 변수: [`solvers/README.md`](../../README.md#environment-knobs) 참고.
 - Z3 도커 셋업 / Claude Code 백엔드 / CPU 핀닝: 이전 버전 본 문서
   (`git log -p`) 또는 `docker-run.sh --help` 참고.

@@ -5,7 +5,7 @@
 # there are no per-bench wrapper scripts anymore.
 #
 # Usage:
-#   ./input/run_phase.sh <bench> [<phase>] [--pin N-M] [--extract-only]
+#   ./solvers/run_phase.sh <bench> [<phase>] [--pin N-M] [--extract-only]
 #                                          [--iterations <N>] [--profile small|large]
 #                                          [extra openevolve flags]
 #
@@ -38,7 +38,7 @@ set -euo pipefail
 usage() {
     echo "usage: $(basename "$0") <bench> [<phase>] [--pin N-M] [--extract-only] [--iterations N] [--profile small|large] [extra flags]" >&2
     echo "       omit <phase> to run all phases sequentially" >&2
-    echo "       <bench> = dir name under input/ (e.g. cpsat-bench, z3-bench)" >&2
+    echo "       <bench> = dir name under solvers/ (e.g. cpsat-bench, z3-bench)" >&2
 }
 
 if [ $# -lt 1 ]; then

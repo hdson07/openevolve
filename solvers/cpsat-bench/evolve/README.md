@@ -1,17 +1,17 @@
 # cpsat-bench — OR-tools CP-SAT 파라미터 튜닝
 
 OR-tools CP-SAT (`ortools.sat.python.cp_model`) 파라미터를 진화적 탐색으로
-튜닝. 데이터셋: `input/cpsat-bench/raw-data/` (85개 OPTIMAL 인스턴스, 바이너리
+튜닝. 데이터셋: `solvers/cpsat-bench/raw-data/` (85개 OPTIMAL 인스턴스, 바이너리
 `CpModelProto`). 목표: baseline 대비 `deterministic_time` 최소화, 정답성
 (`OPTIMAL` / `FEASIBLE`) 유지.
 
-플랫폼 전반 구조는 [`input/README.md`](../../README.md) 참고. 본 문서는
+플랫폼 전반 구조는 [`solvers/README.md`](../../README.md) 참고. 본 문서는
 cpsat-bench 고유 사항만 다룬다.
 
 ## 디렉토리 구조
 
 ```
-input/cpsat-bench/
+solvers/cpsat-bench/
 ├── raw-data/                          # <sha>.cpsat.pb + meta.jsonl
 ├── problems.jsonl                     # baseline 실행 기록 (855 rows)
 └── evolve/
@@ -124,24 +124,24 @@ target이라 `python -m _lib.prepare_phase cpsat-bench`로 미리 머터리얼�
 
 ```bash
 # 1. raw-data 채우기 (최초 1회)
-cd input/cpsat-bench/raw-data && bash load_script.sh && cd -
+cd solvers/cpsat-bench/raw-data && bash load_script.sh && cd -
 
 # 2. 전체 pipeline (sampler + rebaseline + 5 phases 순차)
-./input/run_phase.sh cpsat-bench --pin 2-7
+./solvers/run_phase.sh cpsat-bench --pin 2-7
 
 # 3. 단계별
 python -m _lib.sampler cpsat-bench           # cache/stage{1..4}_sample.json
 python -m _lib.self_test cpsat-bench         # baseline sanity (stage1)
 python -m _lib.rebaseline cpsat-bench        # cache/local_baseline.json (10회 평균)
-./input/run_phase.sh cpsat-bench 1 --pin 2-7
-./input/run_phase.sh cpsat-bench 2 --pin 2-7
-./input/run_phase.sh cpsat-bench 3 --pin 2-7
-./input/run_phase.sh cpsat-bench 4 --pin 2-7
-./input/run_phase.sh cpsat-bench 5 --pin 2-7
+./solvers/run_phase.sh cpsat-bench 1 --pin 2-7
+./solvers/run_phase.sh cpsat-bench 2 --pin 2-7
+./solvers/run_phase.sh cpsat-bench 3 --pin 2-7
+./solvers/run_phase.sh cpsat-bench 4 --pin 2-7
+./solvers/run_phase.sh cpsat-bench 5 --pin 2-7
 
 # 4. 최종 검증 — run_phase.sh가 마지막 phase 후 자동 생성한 final_program.py 사용
 python -m _lib.final_verify cpsat-bench \
-    input/cpsat-bench/evolve/final_program.py
+    solvers/cpsat-bench/evolve/final_program.py
 ```
 
 마지막 phase 완료 후 `_lib.finalize`가 자동 실행 →
@@ -202,4 +202,4 @@ per-problem `get_params(problem, stage)` 호출 후 lock을 defensive하게 재�
   type, range, default, desc). `_lib.params_catalog` 로 load + validate.
   `config.yaml`의 `prompt.system_message`에 `{{params_reference}}` 토큰으로
   삽입 가능 (prompt 자동 합성).
-- 환경 변수: [`input/README.md`](../../README.md#environment-knobs) 참고.
+- 환경 변수: [`solvers/README.md`](../../README.md#environment-knobs) 참고.

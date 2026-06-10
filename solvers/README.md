@@ -1,4 +1,4 @@
-# input/ — Solver-Parameter Tuning Pipelines
+# solvers/ — Solver-Parameter Tuning Pipelines
 
 Each `<bench>/` directory holds one OpenEvolve solver-parameter-tuning
 pipeline. **All orchestration code lives under `_lib/`**; each bench
@@ -8,7 +8,7 @@ phase modules).
 ## Layout
 
 ```
-input/
+solvers/
 ├── run_phase.sh                       # user entry: ./run_phase.sh <bench> [<phase>]
 ├── _lib/                              # the whole platform
 │   ├── runtime.py                     # parallel_solvers / core_range / cascade_threshold
@@ -166,21 +166,21 @@ bench:
 
 ```bash
 # All-in-one (sampler + rebaseline run automatically on first invocation):
-./input/run_phase.sh cpsat-bench --pin 2-7
-./input/run_phase.sh z3-bench   --pin 2-7
+./solvers/run_phase.sh cpsat-bench --pin 2-7
+./solvers/run_phase.sh z3-bench   --pin 2-7
 
 # Or step by step:
 python -m _lib.sampler    cpsat-bench       # cache/stage{1..4}_sample.json
 python -m _lib.self_test  cpsat-bench       # sanity check (BASELINE on stage1)
 python -m _lib.rebaseline cpsat-bench       # cache/local_baseline.json (10-run avg)
 
-./input/run_phase.sh cpsat-bench 1 --pin 2-7    # phase 1 only
-./input/run_phase.sh cpsat-bench 2 --pin 2-7
+./solvers/run_phase.sh cpsat-bench 1 --pin 2-7    # phase 1 only
+./solvers/run_phase.sh cpsat-bench 2 --pin 2-7
 # ...
 
 # Final verification on the canonical final_program.py (auto-generated after
 # the last phase by `_lib.finalize`):
-python -m _lib.final_verify cpsat-bench input/cpsat-bench/evolve/final_program.py
+python -m _lib.final_verify cpsat-bench solvers/cpsat-bench/evolve/final_program.py
 ```
 
 ## Final artifact
@@ -200,13 +200,13 @@ python -m _lib.finalize cpsat-bench --from-checkpoints  # 최고 score checkpoin
 ## Adding a new bench
 
 > Tip: the `openevolve-pipeline` Claude Code skill scaffolds all of the
-> below from an interview + `input/ADD_NEW_SOLVER.md`. Steps here are the
+> below from an interview + `solvers/ADD_NEW_SOLVER.md`. Steps here are the
 > manual path.
 
-1. `mkdir -p input/<bench>/raw-data` and populate it.
+1. `mkdir -p solvers/<bench>/raw-data` and populate it.
 2. Author `build_problems.py` to turn `raw-data/` into `problems.jsonl`
    (one record per instance; include the features your clustering targets).
-3. Author the 4 per-bench files in `input/<bench>/evolve/`:
+3. Author the 4 per-bench files in `solvers/<bench>/evolve/`:
    - `config.yaml` — copy/adapt either bench's template (set `solver_mode`
      if the solver has variant pipelines).
    - `params.json` — author the catalog (types, defaults, locks, groups).
@@ -214,5 +214,5 @@ python -m _lib.finalize cpsat-bench --from-checkpoints  # 최고 score checkpoin
    - `_solve_worker.py` — subprocess entry that runs your solver.
 4. Create phase dirs `phase{N}_*/initial_program.py` (use the cpsat
    or z3 templates — replace `_BENCH` reference and pick W).
-5. Run `./input/run_phase.sh <bench>`. `_lib.sampler` and
+5. Run `./solvers/run_phase.sh <bench>`. `_lib.sampler` and
    `_lib.rebaseline` populate the cache dir automatically.

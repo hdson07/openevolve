@@ -12,7 +12,7 @@ Batch with `AskUserQuestion` (≤4 per call). Group by topic.
 - Install hint command (→ `config.yaml` `bench.solver_install_hint`).
 
 ### problems.jsonl field mapping
-Read one record (`head -1 input/<bench>/problems.jsonl | python3 -m json.tool`)
+Read one record (`head -1 solvers/<bench>/problems.jsonl | python3 -m json.tool`)
 and confirm with user:
 - Problem file field name (e.g. `smt2_filename`, `problem_filename`) → `PROBLEM_FILE_FIELD`.
 - Status block key (e.g. `z3_status`, `cpsat_status`) → `STATUS_FIELD`.

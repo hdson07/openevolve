@@ -157,7 +157,7 @@ error
 ```python
 import json, pandas as pd
 
-rows = [json.loads(l) for l in open("input/z3-bench/problems.jsonl")]
+rows = [json.loads(l) for l in open("solvers/z3-bench/problems.jsonl")]
 
 # Sat/Unsat 분포
 from collections import Counter
